@@ -1,0 +1,18 @@
+{
+  "name": "good-vibes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HN plus good-vibes feeds in one static page, hosted by Clyde",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test 'test/**/*.test.mjs'"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.10.0",
+    "fast-xml-parser": "^5.12.1"
+  }
+}
