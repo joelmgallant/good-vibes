@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Fixture Wonder</title>
+  <entry>
+    <title type="html">A library hidden in a tram depot</title>
+    <link rel="alternate" type="text/html" href="https://wonder.example.com/library"/>
+    <link rel="enclosure" href="https://wonder.example.com/library.jpg"/>
+    <published>2026-11-16T12:00:00Z</published>
+    <updated>2026-11-17T12:00:00Z</updated>
+  </entry>
+  <entry>
+    <title>Glowing mushrooms of the Pacific Northwest</title>
+    <link href="https://wonder.example.com/mushrooms"/>
+    <updated>2026-11-15T08:30:00Z</updated>
+  </entry>
+</feed>
