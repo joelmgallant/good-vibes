@@ -59,7 +59,8 @@ export async function writeIntro(items, { client }) {
       .trim();
     return text || randomCannedLine();
   } catch (error) {
-    console.warn(`clyde: intro call failed (${error?.status ?? error?.name ?? 'error'}), using a canned line`);
+    const apiMessage = error?.error?.error?.message ?? error?.message ?? 'unknown error';
+    console.warn(`clyde: intro call failed (${error?.status ?? error?.name}: ${apiMessage}), using a canned line`);
     return randomCannedLine();
   }
 }

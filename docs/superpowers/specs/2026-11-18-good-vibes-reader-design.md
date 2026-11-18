@@ -108,7 +108,7 @@ Requests send `User-Agent: good-vibes-reader/0.1`.
 
 ## Error handling
 
-- Each feed: a 10s `AbortController` timeout. Any failure (network, non-2xx, parse) is recorded as `{ name, reason }` and the build skips that feed.
+- Each feed: a 10s `AbortController` timeout. Any failure (network, non-2xx, parse) is recorded as `{ name, reason }` and the build skips that feed. A 2xx response that parses to zero items also counts as a failure ("no items in feed"), because block pages come back as 200 HTML.
 - The build logs a per-feed summary (item count or failure reason) to stdout.
 - The build exits non-zero only if every feed failed. In that case it does not write `dist/index.html`, so the last good page survives.
 
