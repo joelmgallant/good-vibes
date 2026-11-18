@@ -1,0 +1,64 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { renderPage } from '../src/render.mjs';
+
+const builtAt = new Date('2026-11-18T12:00:00Z');
+const items = [
+  {
+    id: 'https://news.test/a',
+    title: '<b>"Tom & Jerry"</b> adopt a cat',
+    url: 'https://news.test/a',
+    source: 'Good News Network',
+    category: 'uplift',
+    publishedAt: '2026-11-18T09:00:00.000Z',
+    hn: null,
+  },
+  {
+    id: 'https://github.com/x/kayak',
+    title: 'Show HN: Solar kayak',
+    url: 'https://github.com/x/kayak',
+    source: 'Hacker News',
+    category: 'hn',
+    publishedAt: '2026-11-18T11:30:00.000Z',
+    hn: { points: 150, comments: 42, threadUrl: 'https://news.ycombinator.com/item?id=1' },
+  },
+];
+
+const render = (overrides = {}) => renderPage({ items, intro: 'Swell is up, dude.', failures: [], builtAt, ...overrides });
+
+test('includes Clyde box, intro and every title', () => {
+  const html = render();
+  assert.match(html, /CLYDE SEZ/);
+  assert.match(html, /Swell is up, dude\./);
+  assert.match(html, /Show HN: Solar kayak/);
+});
+
+test('escapes titles', () => {
+  const html = render();
+  assert.match(html, /&lt;b&gt;&quot;Tom &amp; Jerry&quot;&lt;\/b&gt; adopt a cat/);
+  assert.doesNotMatch(html, /<b>"Tom/);
+});
+
+test('HN rows show points, comments and thread link; others show domain and age', () => {
+  const html = render();
+  assert.match(html, /150 points/);
+  assert.match(html, /href="https:\/\/news\.ycombinator\.com\/item\?id=1"[^>]*>42 comments/);
+  assert.match(html, /news\.test · 3h/);
+});
+
+test('rows carry data-id for seen memory', () => {
+  assert.match(render(), /data-id="https:\/\/news\.test\/a"/);
+});
+
+test('footer lists failures only when there are some', () => {
+  assert.match(render({ failures: ['Kottke', 'Hackaday'] }), /Kottke, Hackaday wiped out this round/);
+  assert.doesNotMatch(render(), /wiped out/);
+});
+
+test('is self-contained and mobile ready', () => {
+  const html = render();
+  assert.match(html, /<meta name="viewport"/);
+  assert.doesNotMatch(html, /<script src=/);
+  assert.doesNotMatch(html, /<link rel="stylesheet"/);
+  assert.match(html, /function pruneSeen/);
+});

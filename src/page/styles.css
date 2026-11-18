@@ -1,0 +1,70 @@
+:root {
+  --bg-header: #101a33;
+  --bg-body: #16223f;
+  --text: #e8ecf5;
+  --muted: #6c7a99;
+  --rule: #26345a;
+  --sun: #ffbe0b;
+  --neon: linear-gradient(90deg, #ff006e, #ffbe0b, #3a86ff);
+  --cat-hn: #ff9f1c;
+  --cat-uplift: #06d6a0;
+  --cat-maker: #ffbe0b;
+  --cat-wonder: #3a86ff;
+  --cat-wholesome: #ff006e;
+  --mono: ui-monospace, 'SF Mono', Menlo, 'Courier New', monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Verdana, sans-serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; background: var(--bg-body); color: var(--text); font: 15px/1.45 var(--sans); }
+a { color: inherit; }
+
+header {
+  background: var(--bg-header);
+  padding: 14px 16px 10px;
+  border-bottom: 3px solid;
+  border-image: var(--neon) 1;
+}
+.header-inner, main, footer { max-width: 760px; margin: 0 auto; }
+.header-inner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.wordmark {
+  margin: 0;
+  font: 900 26px/1 'Arial Black', Impact, var(--sans);
+  letter-spacing: 1px;
+  background: var(--neon);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cats { font: 12px var(--mono); color: var(--muted); flex: 1; }
+.controls { font: 12px var(--mono); color: var(--muted); display: flex; gap: 12px; align-items: center; }
+.controls label { cursor: pointer; white-space: nowrap; }
+
+main { padding: 16px; }
+.clyde {
+  border: 2px solid var(--sun);
+  padding: 10px 12px;
+  margin: 4px 0 18px;
+  font: 14px/1.5 var(--mono);
+  transform: rotate(-0.5deg);
+  background: var(--bg-header);
+}
+.clyde b { color: var(--sun); }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { padding: 9px 0; border-bottom: 1px solid var(--rule); transition: opacity 0.3s; }
+.row.seen { opacity: 0.33; }
+body.hide-seen .row.seen { display: none; }
+.tag { font: 700 11px var(--mono); letter-spacing: 0.5px; margin-right: 6px; text-transform: uppercase; }
+.tag-hn { color: var(--cat-hn); }
+.tag-uplift { color: var(--cat-uplift); }
+.tag-maker { color: var(--cat-maker); }
+.tag-wonder { color: var(--cat-wonder); }
+.tag-wholesome { color: var(--cat-wholesome); }
+.title { text-decoration: none; overflow-wrap: anywhere; }
+.title:hover { text-decoration: underline; }
+.title:visited { color: #b8c0d6; }
+.meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.meta a { color: var(--muted); }
+
+footer { padding: 8px 16px 32px; font: 12px var(--mono); color: var(--muted); }
