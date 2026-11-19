@@ -16,20 +16,32 @@ function relativeAge(publishedAt, builtAt) {
 
 const domainOf = (url) => new URL(url).hostname.replace(/^www\./, '');
 
+const MONOGRAMS = { hn: 'HN', uplift: 'UP', maker: 'MK', wonder: 'WO', wholesome: 'WH' };
+
 function metaLine(item, builtAt) {
   const age = relativeAge(item.publishedAt, builtAt);
+  const tag = `<span class="tag tag-${escapeHtml(item.category)}">${escapeHtml(item.category)}</span>`;
   if (item.hn) {
     const thread = escapeHtml(item.hn.threadUrl);
-    return `${item.hn.points} points · <a href="${thread}" rel="noopener">${item.hn.comments} comments</a> · ${age}`;
+    return `${tag} ${item.hn.points} points · <a href="${thread}" rel="noopener">${item.hn.comments} comments</a> · ${age}`;
   }
-  return `${escapeHtml(domainOf(item.url))} · ${age} · ${escapeHtml(item.source)}`;
+  return `${tag} ${escapeHtml(domainOf(item.url))} · ${age} · ${escapeHtml(item.source)}`;
+}
+
+function renderTile(item) {
+  if (item.thumb) return `<img class="tile" loading="lazy" alt="" src="${escapeHtml(item.thumb)}">`;
+  const monogram = MONOGRAMS[item.category] ?? item.category.slice(0, 2).toUpperCase();
+  return `<span class="tile tile-fallback tile-${escapeHtml(item.category)}" aria-hidden="true">${escapeHtml(monogram)}</span>`;
 }
 
 function renderRow(item, builtAt) {
+  const title = escapeHtml(item.title);
   return `<li class="row" data-id="${escapeHtml(item.id)}">
-  <span class="tag tag-${escapeHtml(item.category)}">${escapeHtml(item.category)}</span>
-  <a class="title" href="${escapeHtml(item.url)}" rel="noopener">${escapeHtml(item.title)}</a>
-  <span class="meta">${metaLine(item, builtAt)}</span>
+  <div class="row-body">
+    <span class="meta">${metaLine(item, builtAt)}</span>
+    <a class="title" href="${escapeHtml(item.url)}" title="${title}" rel="noopener">${title}</a>
+  </div>
+  ${renderTile(item)}
 </li>`;
 }
 

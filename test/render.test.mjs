@@ -12,6 +12,8 @@ const items = [
     category: 'uplift',
     publishedAt: '2026-11-18T09:00:00.000Z',
     hn: null,
+    imageUrl: 'https://cdn.test/cat.jpg',
+    thumb: 'img/abc123.jpg',
   },
   {
     id: 'https://github.com/x/kayak',
@@ -21,6 +23,8 @@ const items = [
     category: 'hn',
     publishedAt: '2026-11-18T11:30:00.000Z',
     hn: { points: 150, comments: 42, threadUrl: 'https://news.ycombinator.com/item?id=1' },
+    imageUrl: null,
+    thumb: null,
   },
 ];
 
@@ -61,4 +65,18 @@ test('is self-contained and mobile ready', () => {
   assert.doesNotMatch(html, /<script src=/);
   assert.doesNotMatch(html, /<link rel="stylesheet"/);
   assert.match(html, /function pruneSeen/);
+});
+
+test('rows with a thumbnail render a lazy image tile', () => {
+  assert.match(render(), /<img class="tile" loading="lazy" alt="" src="img\/abc123\.jpg">/);
+});
+
+test('rows without a thumbnail render a category monogram tile', () => {
+  assert.match(render(), /<span class="tile tile-fallback tile-hn" aria-hidden="true">HN<\/span>/);
+});
+
+test('tag lives in the meta line and the full title is in the title attribute', () => {
+  const html = render();
+  assert.match(html, /<span class="meta"><span class="tag tag-hn">hn<\/span>/);
+  assert.match(html, /<a class="title" href="https:\/\/github\.com\/x\/kayak" title="Show HN: Solar kayak"/);
 });

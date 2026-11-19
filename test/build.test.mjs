@@ -1,19 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { runBuild } from '../src/build.mjs';
 
 const rssXml = readFileSync(new URL('./fixtures/rss.xml', import.meta.url), 'utf8');
 const atomXml = readFileSync(new URL('./fixtures/atom.xml', import.meta.url), 'utf8');
+const imagesXml = readFileSync(new URL('./fixtures/rss-images.xml', import.meta.url), 'utf8');
 const now = new Date('2026-11-18T12:00:00Z');
 
 const sources = [
   { name: 'Fixture News', url: 'https://rss.test/feed', category: 'uplift', type: 'rss' },
   { name: 'Fixture Wonder', url: 'https://atom.test/feed', category: 'wonder', type: 'atom' },
   { name: 'Dead Feed', url: 'https://dead.test/feed', category: 'maker', type: 'rss' },
+  { name: 'Image Feed', url: 'https://images.test/feed', category: 'maker', type: 'rss' },
 ];
 
-const bodies = { 'https://rss.test/feed': rssXml, 'https://atom.test/feed': atomXml };
+const bodies = { 'https://rss.test/feed': rssXml, 'https://atom.test/feed': atomXml, 'https://images.test/feed': imagesXml };
 const fixtureFetch = async (url) =>
   bodies[url]
     ? { ok: true, status: 200, text: async () => bodies[url] }
@@ -25,8 +29,14 @@ const clydeClient = {
   },
 };
 
+const imageDeps = () => ({
+  imgDir: mkdtempSync(join(tmpdir(), 'gv-build-')),
+  download: async (url) => Buffer.from(url),
+  resize: async (input, output) => writeFileSync(output, readFileSync(input)),
+});
+
 test('builds a page from fixtures with Clyde and failures', async () => {
-  const { html, report } = await runBuild({ sources, fetchImpl: fixtureFetch, client: clydeClient, now });
+  const { html, report } = await runBuild({ sources, fetchImpl: fixtureFetch, client: clydeClient, now, imageDeps: imageDeps() });
   assert.match(html, /Prime swell today, dude\./);
   assert.match(html, /Reef bounces back after decade of restoration/);
   assert.match(html, /A library hidden in a tram depot/);
@@ -37,7 +47,15 @@ test('builds a page from fixtures with Clyde and failures', async () => {
 
 test('returns null html when every feed fails', async () => {
   const deadFetch = async () => ({ ok: false, status: 503, text: async () => '' });
-  const { html, report } = await runBuild({ sources, fetchImpl: deadFetch, client: clydeClient, now });
+  const { html, report } = await runBuild({ sources, fetchImpl: deadFetch, client: clydeClient, now, imageDeps: imageDeps() });
   assert.equal(html, null);
   assert.ok(report.every((entry) => !entry.ok));
+});
+
+test('feed images become thumbnails, the rest get tiles, and a summary is reported', async () => {
+  const { html, imageSummary, thumbNames } = await runBuild({ sources, fetchImpl: fixtureFetch, client: clydeClient, now, imageDeps: imageDeps() });
+  assert.match(html, /<img class="tile" loading="lazy" alt="" src="img\/[0-9a-f]{16}\.jpg">/);
+  assert.match(html, /tile-fallback tile-uplift/);
+  assert.equal(thumbNames.size, 5);
+  assert.match(imageSummary, /^images: 5\/\d+ \(feed 5, og 0\) · \d+ fallback$/);
 });

@@ -27,6 +27,10 @@ A feed that errors, times out (10s), or returns a page with no items is skipped 
 
 48h window (7 days for `wonder`), deduped by normalized URL, max 5 per source, round-robin across categories, 40 items.
 
+## Images
+
+Each story gets a thumbnail from its feed (`media:content`, `media:thumbnail`, an image enclosure, or the first inline `<img>`), or else from the article's `og:image`. The build downloads each image and shrinks it with macOS `sips` to `dist/img/<hash>.jpg`, so the page makes no third-party requests when viewed. Existing thumbnails are reused and unreferenced ones are deleted after each build. A story with no usable image gets a tile in its category colour (`HN`, `UP`, `MK`, `WO`, `WH`). The build log prints a summary like `images: 36/40 (feed 24, og 13) · 4 fallback`.
+
 ## Seen memory
 
 Stories you click, or that sit at least half on screen for a second, fade on your next visit ("hide seen" hides them). Stored in this browser's `localStorage`, pruned after 14 days.
