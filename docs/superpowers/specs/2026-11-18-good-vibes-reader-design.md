@@ -126,3 +126,40 @@ Requests send `User-Agent: good-vibes-reader/0.1`.
 ## Out of scope (v1)
 
 Reddit (needs OAuth), thumbs and source tuning, light mode, launchd scheduling, deploying to joelmgallant.com.
+
+---
+
+## Addendum (2026-11-18): Images + even-row layout
+
+Approved after v1 shipped. This addendum supersedes the "Story rows" bullet above.
+
+### Pipeline
+
+fetch → mix → find images → thumbnails → Clyde → render.
+
+### Item shape
+
+Items gain two fields: `imageUrl: string | null` (the source image) and `thumb: string | null` (a path relative to `dist/`, e.g. `img/3fa2….jpg`).
+
+### Finding images
+
+1. **Feed (`normalize.mjs`):** use the first of `media:content` (image medium or type) → `media:thumbnail` → an `enclosure` whose type is `image/*` → the first `<img src>` in `content:encoded`, `description`, `content` or `summary`. The URL is resolved against the item link, and only http(s) URLs are kept.
+2. **`og:image` (`og-image.mjs`):** runs only for mixed items without `imageUrl`. It fetches `item.url` (for HN, the story link), reads up to the first 256KB, takes `og:image`, then `og:image:secure_url`, then `twitter:image` (attributes may appear in either order), and resolves the result against the page URL. 8 requests at a time, 10s timeout each.
+
+### Thumbnails (`thumbnails.mjs`)
+
+- File: `dist/img/<first 16 hex chars of sha1(imageUrl)>.jpg`. If the file already exists, it is reused without a download.
+- Download: 10s timeout. Only `image/*` content types, at most 5MB. The body is written to a temp file, then `sips -s format jpeg -Z 240 <tmp> --out <file>`.
+- Any failure leaves `thumb: null`.
+- After render, any file in `dist/img/` that the current page does not reference is deleted.
+- The downloader and resizer are injected, so tests use fakes.
+
+### Layout A: even rows
+
+- Each row has a fixed height of 72px and is a flex row. The body is on the left, with a meta line (tag · points/domain · age) above a title clamped to 2 lines. The full title is in the `title` attribute.
+- On the right is a 60×60 tile with 4px radius: either `<img loading="lazy" alt="" src="img/…">` with `object-fit: cover`, or a fallback with a gradient and border in the category colour plus a monogram (`HN`, `UP`, `MK`, `WO`, `WH`).
+- On phones the rows keep the 72px height and the 60px tile.
+
+### Error handling
+
+Image steps never fail the build. The build log gets a summary line: `images: N/M (feed X, og Y) · Z fallback`.
