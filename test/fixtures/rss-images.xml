@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Image Fixtures</title>
+    <item>
+      <title>Media content item</title>
+      <link>https://img.test/a</link>
+      <media:content url="https://cdn.img.test/a-author.jpg" medium="image" width="40"/>
+      <media:content url="https://cdn.img.test/a.jpg" medium="image" width="800"/>
+    </item>
+    <item>
+      <title>Media thumbnail item</title>
+      <link>https://img.test/b</link>
+      <media:thumbnail url="https://cdn.img.test/b-thumb.png"/>
+    </item>
+    <item>
+      <title>Enclosure item</title>
+      <link>https://img.test/c</link>
+      <enclosure url="https://cdn.img.test/podcast.mp3" type="audio/mpeg" length="1"/>
+      <enclosure url="https://cdn.img.test/c.webp" type="image/webp" length="1"/>
+    </item>
+    <item>
+      <title>Inline image item</title>
+      <link>https://img.test/posts/d</link>
+      <content:encoded><![CDATA[<p>Hello</p><img class="x" src="/uploads/d.jpg" alt="d"><img src="https://cdn.img.test/second.jpg">]]></content:encoded>
+    </item>
+    <item>
+      <title>Escaped description image</title>
+      <link>https://img.test/e</link>
+      <description>&lt;img src="https://cdn.img.test/e.jpg"&gt; some text</description>
+    </item>
+    <item>
+      <title>No image item</title>
+      <link>https://img.test/f</link>
+      <description>Just words.</description>
+    </item>
+  </channel>
+</rss>

@@ -42,11 +42,49 @@ function atomLink(links) {
   return alternate?.['@_href'];
 }
 
-function buildItem({ title, url, publishedAt }, source) {
+function resolveImageUrl(candidate, baseUrl) {
+  if (!candidate) return null;
+  try {
+    const resolved = new URL(String(candidate).trim().replace(/&amp;/g, '&'), baseUrl || undefined);
+    return resolved.protocol === 'http:' || resolved.protocol === 'https:' ? resolved.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+const isImageNode = (node) => node?.['@_medium'] === 'image' || String(node?.['@_type'] ?? '').startsWith('image/');
+
+// Feeds like Hackaday list the author avatar first, so prefer the widest image.
+function widestMediaContent(nodes) {
+  const images = asArray(nodes).filter((node) => node?.['@_url'] && (isImageNode(node) || !node['@_medium']));
+  images.sort((left, right) => Number(right['@_width'] ?? 0) - Number(left['@_width'] ?? 0));
+  return images[0]?.['@_url'];
+}
+
+function firstInlineImage(...htmlFields) {
+  for (const field of htmlFields) {
+    const html = textOf(field).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+    const match = html.match(/<img\b[^>]*?\bsrc=["']([^"']+)["']/i);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+export function feedImage(entry, baseUrl) {
+  const mediaGroup = entry['media:group'] ?? {};
+  const candidate =
+    widestMediaContent([...asArray(entry['media:content']), ...asArray(mediaGroup['media:content'])]) ??
+    asArray(entry['media:thumbnail'] ?? mediaGroup['media:thumbnail'])[0]?.['@_url'] ??
+    asArray(entry.enclosure).find(isImageNode)?.['@_url'] ??
+    firstInlineImage(entry['content:encoded'], entry.description, entry.content, entry.summary);
+  return resolveImageUrl(candidate, baseUrl);
+}
+
+function buildItem({ title, url, publishedAt, imageUrl = null }, source) {
   const id = normalizeUrl(url);
   const cleanedTitle = cleanTitle(title);
   if (!id || !cleanedTitle) return null;
-  return { id, title: cleanedTitle, url: String(url).trim(), source: source.name, category: source.category, publishedAt, hn: null };
+  return { id, title: cleanedTitle, url: String(url).trim(), source: source.name, category: source.category, publishedAt, hn: null, imageUrl };
 }
 
 export function parseFeed(xml, source, now) {
@@ -61,11 +99,13 @@ export function parseFeed(xml, source, now) {
     title: entry.title,
     url: textOf(entry.link),
     publishedAt: toIsoDate(entry.pubDate ?? entry['dc:date'], now),
+    imageUrl: feedImage(entry, textOf(entry.link)),
   }));
   const atomEntries = asArray(doc?.feed?.entry).map((entry) => ({
     title: entry.title,
     url: atomLink(entry.link),
     publishedAt: toIsoDate(entry.published ?? entry.updated, now),
+    imageUrl: feedImage(entry, atomLink(entry.link)),
   }));
 
   return [...rssItems, ...atomEntries].map((raw) => buildItem(raw, source)).filter(Boolean);

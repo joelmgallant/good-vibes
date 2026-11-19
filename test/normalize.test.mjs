@@ -20,6 +20,7 @@ test('RSS: parses items, drops non-http links', () => {
     category: 'uplift',
     publishedAt: '2026-11-17T10:00:00.000Z',
     hn: null,
+    imageUrl: null,
   });
 });
 
@@ -59,4 +60,23 @@ test('HN: text post links to its thread', () => {
   const item = hnItemToItem({ id: 7, type: 'story', title: 'Ask HN: nice things?', score: 120, time: 1795000000 }, hnSource);
   assert.equal(item.url, 'https://news.ycombinator.com/item?id=7');
   assert.equal(item.hn.comments, 0);
+});
+
+test('feed images: media, thumbnail, enclosure, inline, escaped, none', () => {
+  const items = parseFeed(fixture('rss-images.xml'), uplift, now);
+  assert.deepEqual(
+    items.map((item) => item.imageUrl),
+    [
+      'https://cdn.img.test/a.jpg',
+      'https://cdn.img.test/b-thumb.png',
+      'https://cdn.img.test/c.webp',
+      'https://img.test/uploads/d.jpg',
+      'https://cdn.img.test/e.jpg',
+      null,
+    ],
+  );
+});
+
+test('HN items start with no image', () => {
+  assert.equal(hnItemToItem(JSON.parse(fixture('hn-item.json')), hnSource).imageUrl, null);
 });
