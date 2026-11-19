@@ -5,10 +5,9 @@ Hacker News mixed with good-vibes feeds (uplifting news, wonder, wholesome, make
 ## Run
 
 ```bash
-npm install
-npm run build        # fetches feeds, writes dist/index.html
-open dist/index.html
-npm test             # offline, fixtures only
+make launch          # install if needed, fetch feeds, write dist/index.html, open it
+make test            # offline, fixtures only
+make                 # list all targets
 ```
 
 ## Clyde's intro

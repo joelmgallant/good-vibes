@@ -1,0 +1,24 @@
+.PHONY: help install test build open launch clean
+
+help: ## List targets
+	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
+
+node_modules: package.json package-lock.json
+	npm install
+	@touch node_modules
+
+install: node_modules ## Install dependencies
+
+test: node_modules ## Run the offline test suite
+	npm test
+
+build: node_modules ## Fetch feeds and write dist/index.html
+	npm run build
+
+open: ## Open the last built page
+	open dist/index.html
+
+launch: build open ## Build fresh, then open it
+
+clean: ## Remove the built page
+	rm -rf dist
