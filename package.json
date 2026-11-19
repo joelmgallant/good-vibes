@@ -6,7 +6,8 @@
   "description": "HN plus good-vibes feeds in one static page, hosted by Clyde",
   "scripts": {
     "build": "node src/build.mjs",
-    "test": "node --test 'test/**/*.test.mjs'"
+    "test": "node --test 'test/**/*.test.mjs'",
+    "test:e2e": "node --test 'test/e2e/*.e2e.test.mjs'"
   },
   "engines": {
     "node": ">=24"

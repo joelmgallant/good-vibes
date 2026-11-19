@@ -61,8 +61,8 @@ main { padding: 16px; }
   border-bottom: 1px solid var(--rule);
   transition: opacity 0.3s;
 }
-.row.seen { opacity: 0.33; }
-body.hide-seen .row.seen { display: none; }
+.row.read .row-body, .row.read .tile { opacity: 0.33; }
+.row.dismissed, body.hide-read .row.read { display: none; }
 .row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta a { color: var(--muted); }
@@ -84,6 +84,30 @@ body.hide-seen .row.seen { display: none; }
 }
 .title:hover { text-decoration: underline; }
 .title:visited { color: #b8c0d6; }
+
+.actions { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.act {
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font: 13px var(--sans);
+  cursor: pointer;
+}
+.act:hover, .act:focus-visible { color: var(--text); border-color: var(--muted); }
+.row.read .act[data-action="toggle-read"] { color: var(--cat-uplift); border-color: var(--cat-uplift); }
+.restore {
+  font: 12px var(--mono);
+  color: var(--sun);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
 
 .tile {
   flex: none;

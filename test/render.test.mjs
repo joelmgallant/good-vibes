@@ -64,7 +64,8 @@ test('is self-contained and mobile ready', () => {
   assert.match(html, /<meta name="viewport"/);
   assert.doesNotMatch(html, /<script src=/);
   assert.doesNotMatch(html, /<link rel="stylesheet"/);
-  assert.match(html, /function pruneSeen/);
+  assert.match(html, /function pruneOld/);
+  assert.match(html, /function toggleIn/);
 });
 
 test('rows with a thumbnail render a lazy image tile', () => {
@@ -79,4 +80,17 @@ test('tag lives in the meta line and the full title is in the title attribute', 
   const html = render();
   assert.match(html, /<span class="meta"><span class="tag tag-hn">hn<\/span>/);
   assert.match(html, /<a class="title" href="https:\/\/github\.com\/x\/kayak" title="Show HN: Solar kayak"/);
+});
+
+test('each row has mark-read and dismiss buttons', () => {
+  const html = render();
+  assert.equal((html.match(/<button type="button" class="act" data-action="toggle-read" aria-label="Mark read" title="Mark read">/g) ?? []).length, 2);
+  assert.equal((html.match(/<button type="button" class="act" data-action="dismiss" aria-label="Dismiss" title="Dismiss">/g) ?? []).length, 2);
+});
+
+test('header has hide-read toggle and a hidden dismissed-restore link', () => {
+  const html = render();
+  assert.match(html, /<input type="checkbox" id="hide-read"> hide read/);
+  assert.match(html, /<button type="button" id="restore-dismissed" class="restore" hidden><\/button>/);
+  assert.doesNotMatch(html, /hide-seen/);
 });

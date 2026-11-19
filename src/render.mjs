@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { pruneSeen } from './seen.mjs';
+import { pruneOld, markIn, toggleIn } from './read-state.mjs';
 import { CATEGORY_ORDER } from './mix.mjs';
 
 const pageAsset = (name) => readFileSync(new URL(`./page/${name}`, import.meta.url), 'utf8');
@@ -41,6 +41,10 @@ function renderRow(item, builtAt) {
     <span class="meta">${metaLine(item, builtAt)}</span>
     <a class="title" href="${escapeHtml(item.url)}" title="${title}" rel="noopener">${title}</a>
   </div>
+  <div class="actions">
+    <button type="button" class="act" data-action="toggle-read" aria-label="Mark read" title="Mark read">✓</button>
+    <button type="button" class="act" data-action="dismiss" aria-label="Dismiss" title="Dismiss">✕</button>
+  </div>
   ${renderTile(item)}
 </li>`;
 }
@@ -67,7 +71,8 @@ ${pageAsset('styles.css')}
     <h1 class="wordmark">GOOD VIBES</h1>
     <span class="cats">${CATEGORY_ORDER.join(' / ')}</span>
     <span class="controls">
-      <label><input type="checkbox" id="hide-seen"> hide seen</label>
+      <button type="button" id="restore-dismissed" class="restore" hidden></button>
+      <label><input type="checkbox" id="hide-read"> hide read</label>
       <time datetime="${builtAt.toISOString()}">${escapeHtml(builtLabel)}</time>
     </span>
   </div>
@@ -80,8 +85,8 @@ ${items.map((item) => renderRow(item, builtAt)).join('\n')}
 </main>
 ${renderFooter(failures)}
 <script>
-${pruneSeen.toString()}
-${pageAsset('seen-client.js')}
+${[pruneOld, markIn, toggleIn].map((helper) => helper.toString()).join('\n')}
+${pageAsset('read-client.js')}
 </script>
 </body>
 </html>

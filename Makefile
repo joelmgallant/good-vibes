@@ -1,7 +1,7 @@
-.PHONY: help install test build open launch clean
+.PHONY: help install test e2e build open launch clean
 
 help: ## List targets
-	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
 
 node_modules: package.json package-lock.json
 	npm install
@@ -11,6 +11,9 @@ install: node_modules ## Install dependencies
 
 test: node_modules ## Run the offline test suite
 	npm test
+
+e2e: node_modules ## Run browser regression tests in headless Chrome
+	npm run test:e2e
 
 build: node_modules ## Fetch feeds and write dist/index.html
 	npm run build

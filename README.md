@@ -31,9 +31,11 @@ A feed that errors, times out (10s), or returns a page with no items is skipped 
 
 Each story gets a thumbnail from its feed (`media:content`, `media:thumbnail`, an image enclosure, or the first inline `<img>`), or else from the article's `og:image`. The build downloads each image and shrinks it with macOS `sips` to `dist/img/<hash>.jpg`, so the page makes no third-party requests when viewed. Existing thumbnails are reused and unreferenced ones are deleted after each build. A story with no usable image gets a tile in its category colour (`HN`, `UP`, `MK`, `WO`, `WH`). The build log prints a summary like `images: 36/40 (feed 24, og 13) · 4 fallback`.
 
-## Seen memory
+## Read and dismissed
 
-Stories you click, or that sit at least half on screen for a second, fade on your next visit ("hide seen" hides them). Stored in this browser's `localStorage`, pruned after 14 days.
+Nothing is marked automatically. Clicking a story's title, or its ✓ button, marks it read and fades it (press ✓ again to unmark). ✕ dismisses a story and hides it; the header's "N dismissed · undo" brings dismissed stories back. "hide read" hides read stories. Marks live in this browser's `localStorage` and expire after 14 days.
+
+`make e2e` runs browser regression tests for this in headless Chrome (fixture page, no network).
 
 ## Not yet
 
