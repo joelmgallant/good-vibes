@@ -80,10 +80,13 @@ export function feedImage(entry, baseUrl) {
   return resolveImageUrl(candidate, baseUrl);
 }
 
+// WordPress feeds can list posts that readers cannot open.
+const isLockedPost = (title) => /^(protected|private):\s/i.test(title);
+
 function buildItem({ title, url, publishedAt, imageUrl = null }, source) {
   const id = normalizeUrl(url);
   const cleanedTitle = cleanTitle(title);
-  if (!id || !cleanedTitle) return null;
+  if (!id || !cleanedTitle || isLockedPost(cleanedTitle)) return null;
   return { id, title: cleanedTitle, url: String(url).trim(), source: source.name, category: source.category, publishedAt, hn: null, imageUrl };
 }
 

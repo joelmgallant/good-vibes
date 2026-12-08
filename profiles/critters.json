@@ -3,7 +3,7 @@
   "intro": "none",
   "greeting": "Speak with Animals, cast as a ritual. No spell slots used.",
   "categories": ["cute", "wins", "curious"],
-  "windowHours": { "default": 48, "wins": 336, "curious": 168 },
+  "windowHours": { "default": 168, "wins": 720 },
   "perSourceCap": 8,
   "maxItems": 40,
   "blocklist": [
@@ -14,7 +14,7 @@
     "abuse", "abused", "cruelty", "tortured", "poaching", "poacher", "poachers", "trafficking", "trafficked",
     "slaughter", "cull", "culling", "hunting", "trophy",
     "trump", "election", "minister", "government", "congress", "parliament", "senate", "lawsuit", "protest", "war",
-    "climate crisis", "collapse", "crisis"
+    "climate crisis", "collapse", "crisis", "risk", "risks", "threat", "threats", "decline", "declining"
   ],
   "sources": [
     { "name": "Lemmy c/aww", "url": "https://lemmy.world/feeds/c/aww.xml?sort=Hot", "category": "cute", "type": "rss" },

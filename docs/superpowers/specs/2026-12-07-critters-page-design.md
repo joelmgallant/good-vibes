@@ -30,7 +30,7 @@ A profile is one JSON file in `profiles/`. `sources.json` moves to `profiles/joe
   "intro": "none",
   "greeting": "Speak with Animals, cast as a ritual. No spell slots used.",
   "categories": ["cute", "wins", "curious"],
-  "windowHours": { "default": 48, "wins": 336, "curious": 168 },
+  "windowHours": { "default": 168, "wins": 720 },
   "perSourceCap": 8,
   "maxItems": 40,
   "blocklist": ["died", "..."],
@@ -62,13 +62,17 @@ All returned HTTP 200 with items on 2026-12-07.
 |---|---|---|---|
 | cute | Lemmy c/aww | `https://lemmy.world/feeds/c/aww.xml?sort=Hot` | 20 items, image posts; links go to the Lemmy post |
 | cute | Lemmy c/cat | `https://lemmy.world/feeds/c/cat.xml?sort=Hot` | 20 items, all from the last 7 days |
-| wins | Good News Network: Animals | `https://www.goodnewsnetwork.org/category/news/animals/feed/` | About 2 new items a week, hence the 14-day window |
+| wins | Good News Network: Animals | `https://www.goodnewsnetwork.org/category/news/animals/feed/` | About 2 new items a week, hence the 30-day window |
 | wins | Rewilding Europe | `https://rewildingeurope.com/feed/` | Low volume, consistently positive |
 | curious | Phys.org: Plants & Animals | `https://phys.org/rss-feed/biology-news/plants-animals/` | High volume; relies on the blocklist (e.g. disease studies) |
 
 Rejected on 2026-12-07: Guardian wildlife and Mongabay (mostly decline, trafficking and cruelty stories that no keyword list can make safe), Audubon (policy and advocacy, i.e. politics), The Dodo, Live Science, WCS, Re:wild, Discover Wildlife (404), Treehugger and Positive News (403), Reddit (OAuth), and several Lemmy communities (empty feeds). Mastodon hashtag feeds work, but their items have no titles and are strangers' personal photos, so v1 does not re-host them.
 
 The `cute`, `wins` and `curious` categories get tag colours from the existing palette (`#ff006e`, `#06d6a0`, `#3a86ff`) and fallback-tile monograms `CU`, `WI`, `CR`.
+
+## Locked posts
+
+`normalize.mjs` drops any item whose title starts with `Protected:` or `Private:` (WordPress password-protected and private posts), for every profile: readers cannot open them. Found live in the Rewilding Europe feed on 2026-12-07.
 
 ## Filter (`src/filter.mjs`, pure)
 
@@ -82,7 +86,7 @@ The critters blocklist covers four groups:
 1. Death and loss: `die`, `dies`, `died`, `dying`, `dead`, `death`, `deaths`, `kill`, `kills`, `killed`, `killing`, `euthanize`, `euthanized`, `euthanasia`, `put down`, `rainbow bridge`, `rip`, `passed away`, `in memoriam`, `goodbye`, `last day`, `carcass`, `corpse`.
 2. Illness and injury: `cancer`, `tumor`, `tumour`, `disease`, `sick`, `illness`, `infection`, `virus`, `injured`, `injury`, `wounded`.
 3. Harm: `abuse`, `abused`, `cruelty`, `tortured`, `poaching`, `poacher`, `poachers`, `trafficking`, `trafficked`, `slaughter`, `cull`, `culling`, `hunting`, `trophy`.
-4. Politics and doom: `trump`, `election`, `minister`, `government`, `congress`, `parliament`, `senate`, `lawsuit`, `protest`, `war`, `climate crisis`, `collapse`, `crisis`.
+4. Politics and doom: `trump`, `election`, `minister`, `government`, `congress`, `parliament`, `senate`, `lawsuit`, `protest`, `war`, `climate crisis`, `collapse`, `crisis`, `risk`, `risks`, `threat`, `threats`, `decline`, `declining`.
 
 `extinct`, `extinction` and `endangered` are deliberately **not** blocked: good-news headlines use them ("Oysters make a comeback after extinction", "endangered seal pup rescued").
 

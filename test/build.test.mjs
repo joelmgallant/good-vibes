@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runBuild } from '../src/build.mjs';
+import { runBuild, outputDir } from '../src/build.mjs';
 
 const rssXml = readFileSync(new URL('./fixtures/rss.xml', import.meta.url), 'utf8');
 const atomXml = readFileSync(new URL('./fixtures/atom.xml', import.meta.url), 'utf8');
@@ -16,6 +16,19 @@ const sources = [
   { name: 'Dead Feed', url: 'https://dead.test/feed', category: 'maker', type: 'rss' },
   { name: 'Image Feed', url: 'https://images.test/feed', category: 'maker', type: 'rss' },
 ];
+
+const profileFor = (overrides = {}) => ({
+  name: 'test',
+  title: 'GOOD VIBES',
+  intro: 'clyde',
+  categories: ['hn', 'uplift', 'maker', 'wonder', 'wholesome'],
+  windowHours: { default: 48, wonder: 168 },
+  perSourceCap: 5,
+  maxItems: 40,
+  blocklist: [],
+  sources,
+  ...overrides,
+});
 
 const bodies = { 'https://rss.test/feed': rssXml, 'https://atom.test/feed': atomXml, 'https://images.test/feed': imagesXml };
 const fixtureFetch = async (url) =>
@@ -36,7 +49,7 @@ const imageDeps = () => ({
 });
 
 test('builds a page from fixtures with Clyde and failures', async () => {
-  const { html, report } = await runBuild({ sources, fetchImpl: fixtureFetch, client: clydeClient, now, imageDeps: imageDeps() });
+  const { html, report } = await runBuild({ profile: profileFor(), fetchImpl: fixtureFetch, client: clydeClient, now, imageDeps: imageDeps() });
   assert.match(html, /Prime swell today, dude\./);
   assert.match(html, /Reef bounces back after decade of restoration/);
   assert.match(html, /A library hidden in a tram depot/);
@@ -47,15 +60,30 @@ test('builds a page from fixtures with Clyde and failures', async () => {
 
 test('returns null html when every feed fails', async () => {
   const deadFetch = async () => ({ ok: false, status: 503, text: async () => '' });
-  const { html, report } = await runBuild({ sources, fetchImpl: deadFetch, client: clydeClient, now, imageDeps: imageDeps() });
+  const { html, report } = await runBuild({ profile: profileFor(), fetchImpl: deadFetch, client: clydeClient, now, imageDeps: imageDeps() });
   assert.equal(html, null);
   assert.ok(report.every((entry) => !entry.ok));
 });
 
 test('feed images become thumbnails, the rest get tiles, and a summary is reported', async () => {
-  const { html, imageSummary, thumbNames } = await runBuild({ sources, fetchImpl: fixtureFetch, client: clydeClient, now, imageDeps: imageDeps() });
+  const { html, imageSummary, thumbNames } = await runBuild({ profile: profileFor(), fetchImpl: fixtureFetch, client: clydeClient, now, imageDeps: imageDeps() });
   assert.match(html, /<img class="tile" loading="lazy" alt="" src="img\/[0-9a-f]{16}\.jpg">/);
   assert.match(html, /tile-fallback tile-uplift/);
   assert.equal(thumbNames.size, 5);
   assert.match(imageSummary, /^images: 5\/\d+ \(feed 5, og 0\) · \d+ fallback$/);
+});
+
+test('intro none never calls the client and blocklisted titles never render', async () => {
+  const explodingClient = { messages: { create: async () => assert.fail('no Claude call for intro none') } };
+  const profile = profileFor({ title: 'CRITTERS', intro: 'none', greeting: 'Hello critters', blocklist: ['reef'] });
+  const { html, dropped } = await runBuild({ profile, fetchImpl: fixtureFetch, client: explodingClient, now, imageDeps: imageDeps() });
+  assert.match(html, /<div class="clyde">Hello critters<\/div>/);
+  assert.match(html, /<h1 class="wordmark">CRITTERS<\/h1>/);
+  assert.doesNotMatch(html, /Reef bounces back/);
+  assert.deepEqual(dropped.map((item) => item.title), ['Reef bounces back after decade of restoration']);
+});
+
+test('output goes to dist/ for joel and dist/<name>/ otherwise', () => {
+  assert.match(outputDir('joel').pathname, /\/dist\/$/);
+  assert.match(outputDir('critters').pathname, /\/dist\/critters\/$/);
 });

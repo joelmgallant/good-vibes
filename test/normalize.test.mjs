@@ -80,3 +80,13 @@ test('feed images: media, thumbnail, enclosure, inline, escaped, none', () => {
 test('HN items start with no image', () => {
   assert.equal(hnItemToItem(JSON.parse(fixture('hn-item.json')), hnSource).imageUrl, null);
 });
+
+test('RSS: drops password-protected and private WordPress posts', () => {
+  const xml = `<rss><channel>
+    <item><title>Protected: Members only</title><link>https://wp.test/a</link></item>
+    <item><title>Private: Draft notes</title><link>https://wp.test/b</link></item>
+    <item><title>Protected areas grow</title><link>https://wp.test/c</link></item>
+  </channel></rss>`;
+  const titles = parseFeed(xml, { name: 'WP', category: 'wins' }, new Date('2026-12-07T12:00:00Z')).map((item) => item.title);
+  assert.deepEqual(titles, ['Protected areas grow']);
+});
