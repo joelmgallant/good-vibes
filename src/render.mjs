@@ -16,7 +16,8 @@ function relativeAge(publishedAt, builtAt) {
 
 const domainOf = (url) => new URL(url).hostname.replace(/^www\./, '');
 
-const MONOGRAMS = { hn: 'HN', uplift: 'UP', maker: 'MK', wonder: 'WO', wholesome: 'WH' };
+const MONOGRAMS = { hn: 'HN', uplift: 'UP', maker: 'MK', wonder: 'WO', wholesome: 'WH', cute: 'CU', wins: 'WI', curious: 'CR' };
+const toTitleCase = (text) => text.toLowerCase().replace(/(^|\s)(\p{L})/gu, (match, space, letter) => space + letter.toUpperCase());
 
 function metaLine(item, builtAt) {
   const age = relativeAge(item.publishedAt, builtAt);
@@ -49,18 +50,23 @@ function renderRow(item, builtAt) {
 </li>`;
 }
 
+function renderIntroBox(intro, greeting) {
+  if (intro) return `<div class="clyde"><b>CLYDE SEZ:</b> ${escapeHtml(intro)}</div>`;
+  return greeting ? `<div class="clyde">${escapeHtml(greeting)}</div>` : '';
+}
+
 function renderFooter(failures) {
   return failures.length ? `<footer>${escapeHtml(failures.join(', '))} wiped out this round.</footer>` : '<footer></footer>';
 }
 
-export function renderPage({ items, intro, failures, builtAt }) {
+export function renderPage({ items, intro, failures, builtAt, title = 'GOOD VIBES', categories = CATEGORY_ORDER, greeting = null }) {
   const builtLabel = builtAt.toLocaleString('en-CA', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Good Vibes</title>
+<title>${escapeHtml(toTitleCase(title))}</title>
 <style>
 ${pageAsset('styles.css')}
 </style>
@@ -68,8 +74,8 @@ ${pageAsset('styles.css')}
 <body>
 <header>
   <div class="header-inner">
-    <h1 class="wordmark">GOOD VIBES</h1>
-    <span class="cats">${CATEGORY_ORDER.join(' / ')}</span>
+    <h1 class="wordmark">${escapeHtml(title)}</h1>
+    <span class="cats">${escapeHtml(categories.join(' / '))}</span>
     <span class="controls">
       <button type="button" id="restore-dismissed" class="restore" hidden></button>
       <label><input type="checkbox" id="hide-read"> hide read</label>
@@ -78,7 +84,7 @@ ${pageAsset('styles.css')}
   </div>
 </header>
 <main>
-  <div class="clyde"><b>CLYDE SEZ:</b> ${escapeHtml(intro)}</div>
+  ${renderIntroBox(intro, greeting)}
   <ol class="rows">
 ${items.map((item) => renderRow(item, builtAt)).join('\n')}
   </ol>

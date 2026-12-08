@@ -11,6 +11,9 @@
   --cat-maker: #ffbe0b;
   --cat-wonder: #3a86ff;
   --cat-wholesome: #ff006e;
+  --cat-cute: #ff006e;
+  --cat-wins: #06d6a0;
+  --cat-curious: #3a86ff;
   --mono: ui-monospace, 'SF Mono', Menlo, 'Courier New', monospace;
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Verdana, sans-serif;
 }
@@ -72,6 +75,9 @@ main { padding: 16px; }
 .tag-maker { color: var(--cat-maker); }
 .tag-wonder { color: var(--cat-wonder); }
 .tag-wholesome { color: var(--cat-wholesome); }
+.tag-cute { color: var(--cat-cute); }
+.tag-wins { color: var(--cat-wins); }
+.tag-curious { color: var(--cat-curious); }
 .title {
   text-decoration: none;
   line-height: 1.3;
@@ -131,5 +137,8 @@ main { padding: 16px; }
 .tile-maker { --tile-color: var(--cat-maker); }
 .tile-wonder { --tile-color: var(--cat-wonder); }
 .tile-wholesome { --tile-color: var(--cat-wholesome); }
+.tile-cute { --tile-color: var(--cat-cute); }
+.tile-wins { --tile-color: var(--cat-wins); }
+.tile-curious { --tile-color: var(--cat-curious); }
 
 footer { padding: 8px 16px 32px; font: 12px var(--mono); color: var(--muted); }

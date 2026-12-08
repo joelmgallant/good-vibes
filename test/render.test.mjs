@@ -94,3 +94,31 @@ test('header has hide-read toggle and a hidden dismissed-restore link', () => {
   assert.match(html, /<button type="button" id="restore-dismissed" class="restore" hidden><\/button>/);
   assert.doesNotMatch(html, /hide-seen/);
 });
+
+test('title and categories come from the profile', () => {
+  const html = render({ title: 'CRITTERS', categories: ['cute', 'wins', 'curious'] });
+  assert.match(html, /<title>Critters<\/title>/);
+  assert.match(html, /<h1 class="wordmark">CRITTERS<\/h1>/);
+  assert.match(html, /cute \/ wins \/ curious/);
+});
+
+test('defaults keep the personal page header', () => {
+  const html = render();
+  assert.match(html, /<title>Good Vibes<\/title>/);
+  assert.match(html, /<h1 class="wordmark">GOOD VIBES<\/h1>/);
+});
+
+test('no intro with a greeting shows the greeting without the Clyde label', () => {
+  const html = render({ intro: null, greeting: 'Speak with <Animals>' });
+  assert.match(html, /<div class="clyde">Speak with &lt;Animals&gt;<\/div>/);
+  assert.doesNotMatch(html, /CLYDE SEZ/);
+});
+
+test('no intro and no greeting renders no box', () => {
+  assert.doesNotMatch(render({ intro: null }), /class="clyde"/);
+});
+
+test('critters categories get monogram tiles', () => {
+  const html = render({ items: [{ ...items[1], hn: null, category: 'curious', thumb: null }] });
+  assert.match(html, /tile-fallback tile-curious" aria-hidden="true">CR</);
+});
