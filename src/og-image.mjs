@@ -48,13 +48,17 @@ async function fetchOgImage(url, { fetchImpl, timeoutMs }) {
   }
 }
 
-export async function addOgImages(items, { fetchImpl = fetch, concurrency = 8, timeoutMs = 10_000 } = {}) {
+// A feed image the feed itself declares narrower than minWidth would look blurry, so try the article's og:image first.
+const needsOgImage = (item, minWidth) => !item.imageUrl || (item.imageWidth != null && item.imageWidth < minWidth);
+
+export async function addOgImages(items, { fetchImpl = fetch, concurrency = 8, timeoutMs = 10_000, minWidth = 0 } = {}) {
   let found = 0;
   const enriched = await mapLimit(items, concurrency, async (item) => {
-    if (item.imageUrl) return item;
-    const imageUrl = await fetchOgImage(item.url, { fetchImpl, timeoutMs });
-    if (imageUrl) found += 1;
-    return { ...item, imageUrl };
+    if (!needsOgImage(item, minWidth)) return item;
+    const ogImage = await fetchOgImage(item.url, { fetchImpl, timeoutMs });
+    if (!ogImage) return item;
+    found += 1;
+    return { ...item, imageUrl: ogImage };
   });
   return { items: enriched, found };
 }

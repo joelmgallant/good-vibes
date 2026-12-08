@@ -21,6 +21,7 @@ test('RSS: parses items, drops non-http links', () => {
     publishedAt: '2026-11-17T10:00:00.000Z',
     hn: null,
     imageUrl: null,
+    imageWidth: null,
   });
 });
 
@@ -89,4 +90,15 @@ test('RSS: drops password-protected and private WordPress posts', () => {
   </channel></rss>`;
   const titles = parseFeed(xml, { name: 'WP', category: 'wins' }, new Date('2026-12-07T12:00:00Z')).map((item) => item.title);
   assert.deepEqual(titles, ['Protected areas grow']);
+});
+
+test('feed images carry their declared width, or null when the feed gives none', () => {
+  const xml = `<rss xmlns:media="http://search.yahoo.com/mrss/"><channel>
+    <item><title>Tiny</title><link>https://w.test/a</link><media:thumbnail url="https://cdn.test/a.jpg" width="90" height="90"/></item>
+    <item><title>Wide</title><link>https://w.test/b</link><media:content url="https://cdn.test/b.jpg" medium="image" width="1200"/></item>
+    <item><title>Unsized</title><link>https://w.test/c</link><enclosure url="https://cdn.test/c.jpg" type="image/jpeg"/></item>
+    <item><title>None</title><link>https://w.test/d</link></item>
+  </channel></rss>`;
+  const widths = parseFeed(xml, uplift, now).map((item) => item.imageWidth);
+  assert.deepEqual(widths, [90, 1200, null, null]);
 });

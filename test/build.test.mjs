@@ -87,3 +87,11 @@ test('output goes to dist/ for joel and dist/<name>/ otherwise', () => {
   assert.match(outputDir('joel').pathname, /\/dist\/$/);
   assert.match(outputDir('critters').pathname, /\/dist\/critters\/$/);
 });
+
+test('the profile thumbSize and layout reach the thumbnails and the page', async () => {
+  const sizes = new Set();
+  const deps = { ...imageDeps(), resize: async (input, output, size) => (sizes.add(size), writeFileSync(output, readFileSync(input))) };
+  const { html } = await runBuild({ profile: profileFor({ thumbSize: 640, layout: 'cards' }), fetchImpl: fixtureFetch, client: clydeClient, now, imageDeps: deps });
+  assert.deepEqual([...sizes], [640]);
+  assert.match(html, /<body class="layout-cards">/);
+});

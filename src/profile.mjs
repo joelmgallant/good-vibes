@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 
 export const PROFILES_DIR = new URL('../profiles/', import.meta.url);
 const INTROS = ['clyde', 'none'];
+const LAYOUTS = ['rows', 'cards'];
+const DEFAULTS = { layout: 'rows', thumbSize: 240 };
 const isPositive = (value) => typeof value === 'number' && Number.isFinite(value) && value > 0;
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim() !== '';
 
@@ -24,6 +26,8 @@ export function validateProfile(raw, label) {
   if (!Array.isArray(raw.blocklist) || !raw.blocklist.every(isNonEmptyString)) {
     fail('blocklist', 'must be an array of non-empty strings');
   }
+  if (raw.layout != null && !LAYOUTS.includes(raw.layout)) fail('layout', `must be one of ${LAYOUTS.join(', ')}`);
+  if (raw.thumbSize != null && !isPositive(raw.thumbSize)) fail('thumbSize', 'must be a positive number');
   if (!Array.isArray(raw.sources) || raw.sources.length === 0) fail('sources', 'must be a non-empty array');
   raw.sources.forEach((source, index) => {
     if (!raw.categories.includes(source.category)) {
@@ -48,5 +52,5 @@ export function loadProfile(name, { dir = PROFILES_DIR } = {}) {
   } catch (error) {
     throw new Error(`${label}: invalid JSON (${error.message})`);
   }
-  return { name, ...validateProfile(raw, label) };
+  return { name, ...DEFAULTS, ...validateProfile(raw, label) };
 }

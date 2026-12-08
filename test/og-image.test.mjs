@@ -50,3 +50,27 @@ test('addOgImages skips non-HTML responses', async () => {
   const { items } = await addOgImages([{ id: '1', url: 'https://pdf.test/x.pdf', imageUrl: null }], { fetchImpl });
   assert.equal(items[0].imageUrl, null);
 });
+
+test('addOgImages upgrades feed images declared smaller than minWidth, keeping the feed image as fallback', async () => {
+  const fetched = [];
+  const fetchImpl = async (url) => {
+    fetched.push(url);
+    if (url === 'https://tiny.test/') return htmlResponse('<meta property="og:image" content="https://cdn.test/hires.jpg">');
+    return htmlResponse('<p>no og here</p>');
+  };
+  const items = [
+    { id: '1', url: 'https://tiny.test/', imageUrl: 'https://cdn.test/tmb.jpg', imageWidth: 90 },
+    { id: '2', url: 'https://tiny-no-og.test/', imageUrl: 'https://cdn.test/tmb2.jpg', imageWidth: 90 },
+    { id: '3', url: 'https://big.test/', imageUrl: 'https://cdn.test/big.jpg', imageWidth: 1200 },
+    { id: '4', url: 'https://unsized.test/', imageUrl: 'https://cdn.test/unsized.jpg', imageWidth: null },
+  ];
+  const { items: enriched, found } = await addOgImages(items, { fetchImpl, minWidth: 640 });
+  assert.deepEqual(fetched.sort(), ['https://tiny-no-og.test/', 'https://tiny.test/']);
+  assert.deepEqual(enriched.map((item) => item.imageUrl), [
+    'https://cdn.test/hires.jpg',
+    'https://cdn.test/tmb2.jpg',
+    'https://cdn.test/big.jpg',
+    'https://cdn.test/unsized.jpg',
+  ]);
+  assert.equal(found, 1);
+});

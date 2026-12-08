@@ -142,3 +142,32 @@ main { padding: 16px; }
 .tile-curious { --tile-color: var(--cat-curious); }
 
 footer { padding: 8px 16px 32px; font: 12px var(--mono); color: var(--muted); }
+
+/* Cards layout: the picture leads, for image-first profiles. Same markup as rows. */
+body.layout-cards .header-inner, body.layout-cards main, body.layout-cards footer { max-width: 1120px; }
+body.layout-cards .rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+body.layout-cards .row {
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-header);
+}
+body.layout-cards .tile {
+  order: -1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+}
+body.layout-cards .tile-fallback { border: 0; font-size: 48px; }
+body.layout-cards .row-body { padding: 10px 12px 4px; gap: 4px; }
+body.layout-cards .title { font-size: 16px; -webkit-line-clamp: 3; line-clamp: 3; }
+body.layout-cards .actions { flex-direction: row; justify-content: flex-end; padding: 4px 12px 10px; }

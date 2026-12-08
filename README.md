@@ -26,6 +26,8 @@ Each page is built from a profile in `profiles/<name>.json`. `node src/build.mjs
 | `categories` | Interleave order and the header's category list; every source's `category` must be one of these |
 | `windowHours` | Freshness window per category, with a `default` |
 | `perSourceCap`, `maxItems` | Max items per source, and page length |
+| `layout` | `rows` (default: compact list) or `cards` (picture-first grid) |
+| `thumbSize` | Thumbnail long side in pixels (default 240) |
 | `blocklist` | Whole words or phrases that drop an item when they appear in its title (case-insensitive) |
 | `sources` | `{ name, url, category, type }`, where `type` is `rss` (RSS 2.0 or Atom) or `hn-top` |
 
@@ -39,7 +41,7 @@ Filter by the blocklist, keep items inside their category's window, dedupe by no
 
 ## Images
 
-Each story gets a thumbnail from its feed (`media:content`, `media:thumbnail`, an image enclosure, or the first inline `<img>`), or else from the article's `og:image`. The build downloads each image and shrinks it with `sharp` to `img/<hash>.jpg` beside the profile's page, so the page makes no third-party requests when viewed. Existing thumbnails are reused and unreferenced ones are deleted after each build. A story with no usable image gets a tile in its category colour (`HN`, `UP`, `MK`, `WO`, `WH`). The build log prints a summary like `images: 36/40 (feed 24, og 13) · 4 fallback`.
+Each story gets a thumbnail from its feed (`media:content`, `media:thumbnail`, an image enclosure, or the first inline `<img>`), or else from the article's `og:image`. When the feed declares its image narrower than the profile's `thumbSize` (Phys.org ships 90×90), the article's `og:image` is tried first and the feed image is the fallback. The build downloads each image and shrinks it with `sharp` to `img/<hash>.jpg` beside the profile's page, so the page makes no third-party requests when viewed. Existing thumbnails are reused and unreferenced ones are deleted after each build. A story with no usable image gets a tile in its category colour (`HN`, `UP`, `MK`, `WO`, `WH`). The build log prints a summary like `images: 36/40 (feed 24, og 13) · 4 fallback`.
 
 ## Read and dismissed
 

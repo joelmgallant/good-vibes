@@ -19,6 +19,21 @@ test('thumbName is stable, short and jpg', () => {
   assert.equal(thumbName('https://cdn.test/a.png'), thumbName('https://cdn.test/a.png'));
 });
 
+test('thumbName differs by size, so a bigger profile never reuses a small thumb', () => {
+  assert.notEqual(thumbName('https://cdn.test/a.png', 240), thumbName('https://cdn.test/a.png', 640));
+});
+
+test('makeThumbnails passes its size to resize', async () => {
+  const sizes = [];
+  const resize = async (input, output, size) => {
+    sizes.push(size);
+    copyFileSync(input, output);
+  };
+  const { items } = await makeThumbnails([item('s', 'https://cdn.test/s.jpg')], { imgDir, download: async () => Buffer.from('x'), resize, size: 640 });
+  assert.deepEqual(sizes, [640]);
+  assert.equal(items[0].thumb, `img/${thumbName('https://cdn.test/s.jpg', 640)}`);
+});
+
 test('downloads, resizes and sets thumb relative to dist', async () => {
   const downloads = [];
   const download = async (url) => {
@@ -103,6 +118,15 @@ test('resizeWithSharp fits inside 240px as a JPEG', async () => {
   await resizeWithSharp(input, output);
   const meta = await sharp(output).metadata();
   assert.deepEqual([meta.format, meta.width, meta.height], ['jpeg', 240, 180]);
+});
+
+test('resizeWithSharp takes a larger long side', async () => {
+  const input = join(imgDir, 'wide.png');
+  const output = join(imgDir, 'wide.jpg');
+  await makeImage(input, 800, 600);
+  await resizeWithSharp(input, output, 640);
+  const meta = await sharp(output).metadata();
+  assert.deepEqual([meta.width, meta.height], [640, 480]);
 });
 
 test('resizeWithSharp never enlarges', async () => {

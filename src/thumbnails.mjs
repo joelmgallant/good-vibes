@@ -6,10 +6,11 @@ import { USER_AGENT } from './fetch-feeds.mjs';
 import { mapLimit, readCapped } from './map-limit.mjs';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const THUMB_LONG_SIDE = 240;
+export const DEFAULT_THUMB_SIZE = 240;
 const PAGE_BACKGROUND = '#16223f';
 
-export const thumbName = (imageUrl) => `${createHash('sha1').update(imageUrl).digest('hex').slice(0, 16)}.jpg`;
+export const thumbName = (imageUrl, size = DEFAULT_THUMB_SIZE) =>
+  `${createHash('sha1').update(`${size}:${imageUrl}`).digest('hex').slice(0, 16)}.jpg`;
 
 export async function downloadImage(url, { fetchImpl = fetch, timeoutMs = 10_000, maxBytes = MAX_IMAGE_BYTES } = {}) {
   const response = await fetchImpl(url, {
@@ -29,22 +30,22 @@ export async function downloadImage(url, { fetchImpl = fetch, timeoutMs = 10_000
 }
 
 // Transparent images get the page colour behind them instead of black.
-export async function resizeWithSharp(inputPath, outputPath) {
+export async function resizeWithSharp(inputPath, outputPath, longSide = DEFAULT_THUMB_SIZE) {
   await sharp(inputPath)
     .rotate()
-    .resize(THUMB_LONG_SIDE, THUMB_LONG_SIDE, { fit: 'inside', withoutEnlargement: true })
+    .resize(longSide, longSide, { fit: 'inside', withoutEnlargement: true })
     .flatten({ background: PAGE_BACKGROUND })
     .jpeg({ quality: 80 })
     .toFile(outputPath);
   if (!existsSync(outputPath) || statSync(outputPath).size === 0) throw new Error('sharp produced no output');
 }
 
-async function createThumbnail(imageUrl, name, { imgDir, download, resize }) {
+async function createThumbnail(imageUrl, name, { imgDir, download, resize, size }) {
   const sourcePath = join(imgDir, `${name}.src.part`);
   const resizedPath = join(imgDir, `${name}.out.part`);
   try {
     writeFileSync(sourcePath, await download(imageUrl));
-    await resize(sourcePath, resizedPath);
+    await resize(sourcePath, resizedPath, size);
     renameSync(resizedPath, join(imgDir, name));
   } finally {
     rmSync(sourcePath, { force: true });
@@ -52,20 +53,20 @@ async function createThumbnail(imageUrl, name, { imgDir, download, resize }) {
   }
 }
 
-export async function makeThumbnails(items, { imgDir, download = downloadImage, resize = resizeWithSharp, concurrency = 8 }) {
+export async function makeThumbnails(items, { imgDir, download = downloadImage, resize = resizeWithSharp, concurrency = 8, size = DEFAULT_THUMB_SIZE }) {
   mkdirSync(imgDir, { recursive: true });
   const stats = { made: 0, reused: 0, failed: 0 };
   const inFlight = new Map();
 
   const withThumbs = await mapLimit(items, concurrency, async (item) => {
     if (!item.imageUrl) return { ...item, thumb: null };
-    const name = thumbName(item.imageUrl);
+    const name = thumbName(item.imageUrl, size);
     if (existsSync(join(imgDir, name)) && !inFlight.has(name)) {
       stats.reused += 1;
       return { ...item, thumb: `img/${name}` };
     }
     if (!inFlight.has(name)) {
-      inFlight.set(name, createThumbnail(item.imageUrl, name, { imgDir, download, resize }).then(
+      inFlight.set(name, createThumbnail(item.imageUrl, name, { imgDir, download, resize, size }).then(
         () => (stats.made += 1, true),
         () => (stats.failed += 1, false),
       ));

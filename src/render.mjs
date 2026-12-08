@@ -59,7 +59,7 @@ function renderFooter(failures) {
   return failures.length ? `<footer>${escapeHtml(failures.join(', '))} wiped out this round.</footer>` : '<footer></footer>';
 }
 
-export function renderPage({ items, intro, failures, builtAt, title = 'GOOD VIBES', categories = CATEGORY_ORDER, greeting = null }) {
+export function renderPage({ items, intro, failures, builtAt, title = 'GOOD VIBES', categories = CATEGORY_ORDER, greeting = null, layout = 'rows' }) {
   const builtLabel = builtAt.toLocaleString('en-CA', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   return `<!doctype html>
 <html lang="en">
@@ -71,7 +71,7 @@ export function renderPage({ items, intro, failures, builtAt, title = 'GOOD VIBE
 ${pageAsset('styles.css')}
 </style>
 </head>
-<body>
+<body${layout === 'cards' ? ' class="layout-cards"' : ''}>
 <header>
   <div class="header-inner">
     <h1 class="wordmark">${escapeHtml(title)}</h1>

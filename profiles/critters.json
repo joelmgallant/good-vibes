@@ -6,6 +6,8 @@
   "windowHours": { "default": 168, "wins": 720 },
   "perSourceCap": 8,
   "maxItems": 40,
+  "layout": "cards",
+  "thumbSize": 640,
   "blocklist": [
     "die", "dies", "died", "dying", "dead", "death", "deaths", "kill", "kills", "killed", "killing",
     "euthanize", "euthanized", "euthanasia", "put down", "rainbow bridge", "rip", "passed away", "in memoriam",
@@ -21,6 +23,6 @@
     { "name": "Lemmy c/cat", "url": "https://lemmy.world/feeds/c/cat.xml?sort=Hot", "category": "cute", "type": "rss" },
     { "name": "Good News Network", "url": "https://www.goodnewsnetwork.org/category/news/animals/feed/", "category": "wins", "type": "rss" },
     { "name": "Rewilding Europe", "url": "https://rewildingeurope.com/feed/", "category": "wins", "type": "rss" },
-    { "name": "Phys.org", "url": "https://phys.org/rss-feed/biology-news/plants-animals/", "category": "curious", "type": "rss" }
+    { "name": "Phys.org", "url": "https://phys.org/rss-feed/biology-news/animals/", "category": "curious", "type": "rss" }
   ]
 }

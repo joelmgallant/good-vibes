@@ -30,6 +30,8 @@ const rejects = [
   ['blocklist', (profile) => { profile.blocklist = ['ok', '']; }],
   ['sources', (profile) => { profile.sources = []; }],
   ['sources[0].category', (profile) => { profile.sources[0].category = 'hn'; }],
+  ['layout', (profile) => { profile.layout = 'masonry'; }],
+  ['thumbSize', (profile) => { profile.thumbSize = 0; }],
 ];
 for (const [field, breakIt] of rejects) {
   test(`rejects a bad ${field}, naming the file and field`, () => {
@@ -47,6 +49,14 @@ test('both shipped profiles load and validate', () => {
   const critters = loadProfile('critters');
   assert.equal(critters.intro, 'none');
   assert.deepEqual(critters.categories, ['cute', 'wins', 'curious']);
+  assert.equal(critters.layout, 'cards');
+  assert.equal(critters.thumbSize, 640);
+});
+
+test('layout and thumbSize default to rows and 240', () => {
+  const joel = loadProfile('joel');
+  assert.equal(joel.layout, 'rows');
+  assert.equal(joel.thumbSize, 240);
 });
 
 test('rejects unsafe or unknown profile names', () => {

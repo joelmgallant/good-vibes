@@ -138,6 +138,14 @@ The filter is title-only in v1. A sad story with a neutral title can still get t
 
 Acceptance after deployment: a `workflow_dispatch` run goes green, and `https://joelmgallant.com/good-vibes/` returns 200 with the CRITTERS wordmark and at least one item from each category.
 
+## Addendum (2026-12-07): bigger pictures
+
+- Profiles gain `layout` (`rows`, the default, or `cards`) and `thumbSize` (default 240). Critters uses `cards` and 640.
+- `cards` puts `layout-cards` on `<body>`; the same row markup becomes a responsive grid (`minmax(260px, 1fr)`, picture first at 4:3, up to 1120px wide), so read/dismiss keeps working unchanged.
+- Thumbnail names hash the size with the URL, so a 640px profile never reuses a 240px file.
+- Items carry `imageWidth`, the width the feed declares (or null). When it is below `thumbSize`, the build tries the article's `og:image` first and keeps the feed image as the fallback. Phys.org's feed ships 90×90 thumbnails; its `og:image` is 2880px wide.
+- The Phys.org feed URL moved to `https://phys.org/rss-feed/biology-news/animals/` (the old one redirects).
+
 ## Not in v1
 
 Mastodon sources, per-person sections, filtering on item descriptions, a separate visual theme, deploying the personal page, and a namespaced `localStorage` key (only needed if a second good-vibes page ever shares the origin).

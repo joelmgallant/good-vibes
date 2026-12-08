@@ -122,3 +122,8 @@ test('critters categories get monogram tiles', () => {
   const html = render({ items: [{ ...items[1], hn: null, category: 'curious', thumb: null }] });
   assert.match(html, /tile-fallback tile-curious" aria-hidden="true">CR</);
 });
+
+test('cards layout marks the body; rows is the default', () => {
+  assert.match(render({ layout: 'cards' }), /<body class="layout-cards">/);
+  assert.match(render(), /<body>/);
+});

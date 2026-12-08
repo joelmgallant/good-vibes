@@ -17,10 +17,10 @@ const DEFAULT_PROFILE = 'joel';
 // The personal page keeps its original home; every other profile gets its own folder.
 export const outputDir = (name) => (name === DEFAULT_PROFILE ? DIST_DIR : new URL(`${name}/`, DIST_DIR));
 
-async function addImages(items, { fetchImpl, imageDeps }) {
-  const fromFeed = items.filter((item) => item.imageUrl).length;
-  const { items: withOg, found: fromOg } = await addOgImages(items, { fetchImpl });
-  const { items: withThumbs } = await makeThumbnails(withOg, imageDeps);
+async function addImages(items, { fetchImpl, imageDeps, size }) {
+  const { items: withOg, found: fromOg } = await addOgImages(items, { fetchImpl, minWidth: size });
+  const fromFeed = withOg.filter((item) => item.imageUrl).length - fromOg;
+  const { items: withThumbs } = await makeThumbnails(withOg, { size, ...imageDeps });
   const thumbNames = new Set(withThumbs.filter((item) => item.thumb).map((item) => item.thumb.slice('img/'.length)));
   const fallback = withThumbs.length - thumbNames.size;
   const imageSummary = `images: ${withThumbs.length - fallback}/${withThumbs.length} (feed ${fromFeed}, og ${fromOg}) · ${fallback} fallback`;
@@ -34,7 +34,7 @@ export async function runBuild({ profile, fetchImpl = fetch, client, now = new D
   const { kept, dropped } = filterItems(items, profile.blocklist);
   const mixed = mixItems(kept, now, profile);
   const [{ items: withImages, thumbNames, imageSummary }, intro] = await Promise.all([
-    addImages(mixed, { fetchImpl, imageDeps }),
+    addImages(mixed, { fetchImpl, imageDeps, size: profile.thumbSize }),
     profile.intro === 'clyde' ? writeIntro(mixed, { client }) : null,
   ]);
   const failures = report.filter((entry) => !entry.ok).map((entry) => entry.name);
@@ -46,6 +46,7 @@ export async function runBuild({ profile, fetchImpl = fetch, client, now = new D
     title: profile.title,
     categories: profile.categories,
     greeting: profile.greeting ?? null,
+    layout: profile.layout,
   });
   return { html, report, imageSummary, thumbNames, dropped };
 }

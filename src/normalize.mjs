@@ -58,7 +58,12 @@ const isImageNode = (node) => node?.['@_medium'] === 'image' || String(node?.['@
 function widestMediaContent(nodes) {
   const images = asArray(nodes).filter((node) => node?.['@_url'] && (isImageNode(node) || !node['@_medium']));
   images.sort((left, right) => Number(right['@_width'] ?? 0) - Number(left['@_width'] ?? 0));
-  return images[0]?.['@_url'];
+  return images[0];
+}
+
+function declaredWidth(node) {
+  const width = Number(node?.['@_width']);
+  return Number.isFinite(width) && width > 0 ? width : null;
 }
 
 function firstInlineImage(...htmlFields) {
@@ -70,24 +75,33 @@ function firstInlineImage(...htmlFields) {
   return null;
 }
 
-export function feedImage(entry, baseUrl) {
+// Width is what the feed declares (null when it says nothing); a tiny declared width lets the build look for a bigger og:image.
+function feedImageCandidate(entry) {
   const mediaGroup = entry['media:group'] ?? {};
-  const candidate =
+  const node =
     widestMediaContent([...asArray(entry['media:content']), ...asArray(mediaGroup['media:content'])]) ??
-    asArray(entry['media:thumbnail'] ?? mediaGroup['media:thumbnail'])[0]?.['@_url'] ??
-    asArray(entry.enclosure).find(isImageNode)?.['@_url'] ??
-    firstInlineImage(entry['content:encoded'], entry.description, entry.content, entry.summary);
-  return resolveImageUrl(candidate, baseUrl);
+    asArray(entry['media:thumbnail'] ?? mediaGroup['media:thumbnail']).find((thumb) => thumb?.['@_url']) ??
+    asArray(entry.enclosure).find((enclosure) => isImageNode(enclosure) && enclosure['@_url']);
+  if (node) return { url: node['@_url'], width: declaredWidth(node) };
+  return { url: firstInlineImage(entry['content:encoded'], entry.description, entry.content, entry.summary), width: null };
 }
+
+function imageOf(entry, baseUrl) {
+  const { url, width } = feedImageCandidate(entry);
+  const imageUrl = resolveImageUrl(url, baseUrl);
+  return { imageUrl, imageWidth: imageUrl ? width : null };
+}
+
+export const feedImage = (entry, baseUrl) => imageOf(entry, baseUrl).imageUrl;
 
 // WordPress feeds can list posts that readers cannot open.
 const isLockedPost = (title) => /^(protected|private):\s/i.test(title);
 
-function buildItem({ title, url, publishedAt, imageUrl = null }, source) {
+function buildItem({ title, url, publishedAt, imageUrl = null, imageWidth = null }, source) {
   const id = normalizeUrl(url);
   const cleanedTitle = cleanTitle(title);
   if (!id || !cleanedTitle || isLockedPost(cleanedTitle)) return null;
-  return { id, title: cleanedTitle, url: String(url).trim(), source: source.name, category: source.category, publishedAt, hn: null, imageUrl };
+  return { id, title: cleanedTitle, url: String(url).trim(), source: source.name, category: source.category, publishedAt, hn: null, imageUrl, imageWidth };
 }
 
 export function parseFeed(xml, source, now) {
@@ -102,13 +116,13 @@ export function parseFeed(xml, source, now) {
     title: entry.title,
     url: textOf(entry.link),
     publishedAt: toIsoDate(entry.pubDate ?? entry['dc:date'], now),
-    imageUrl: feedImage(entry, textOf(entry.link)),
+    ...imageOf(entry, textOf(entry.link)),
   }));
   const atomEntries = asArray(doc?.feed?.entry).map((entry) => ({
     title: entry.title,
     url: atomLink(entry.link),
     publishedAt: toIsoDate(entry.published ?? entry.updated, now),
-    imageUrl: feedImage(entry, atomLink(entry.link)),
+    ...imageOf(entry, atomLink(entry.link)),
   }));
 
   return [...rssItems, ...atomEntries].map((raw) => buildItem(raw, source)).filter(Boolean);
