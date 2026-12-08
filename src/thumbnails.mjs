@@ -1,14 +1,13 @@
 import { createHash } from 'node:crypto';
-import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
+import sharp from 'sharp';
 import { USER_AGENT } from './fetch-feeds.mjs';
 import { mapLimit, readCapped } from './map-limit.mjs';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const THUMB_LONG_SIDE = '240';
-const execFileAsync = promisify(execFile);
+const THUMB_LONG_SIDE = 240;
+const PAGE_BACKGROUND = '#16223f';
 
 export const thumbName = (imageUrl) => `${createHash('sha1').update(imageUrl).digest('hex').slice(0, 16)}.jpg`;
 
@@ -19,7 +18,7 @@ export async function downloadImage(url, { fetchImpl = fetch, timeoutMs = 10_000
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const contentType = response.headers.get('content-type') ?? '';
-  // sips cannot rasterize SVG, so treat it like any other non-image.
+  // SVG is rejected: it can embed external references, so treat it like any other non-image.
   if (!contentType.startsWith('image/') || contentType.includes('svg')) {
     response.body?.cancel?.().catch(() => {});
     throw new Error(`not an image (${contentType || 'no content-type'})`);
@@ -29,10 +28,15 @@ export async function downloadImage(url, { fetchImpl = fetch, timeoutMs = 10_000
   return bytes;
 }
 
-// sips can exit 0 without producing output, so check the file it was asked to write.
-export async function resizeWithSips(inputPath, outputPath) {
-  await execFileAsync('/usr/bin/sips', ['-s', 'format', 'jpeg', '-Z', THUMB_LONG_SIDE, inputPath, '--out', outputPath]);
-  if (!existsSync(outputPath) || statSync(outputPath).size === 0) throw new Error('sips produced no output');
+// Transparent images get the page colour behind them instead of black.
+export async function resizeWithSharp(inputPath, outputPath) {
+  await sharp(inputPath)
+    .rotate()
+    .resize(THUMB_LONG_SIDE, THUMB_LONG_SIDE, { fit: 'inside', withoutEnlargement: true })
+    .flatten({ background: PAGE_BACKGROUND })
+    .jpeg({ quality: 80 })
+    .toFile(outputPath);
+  if (!existsSync(outputPath) || statSync(outputPath).size === 0) throw new Error('sharp produced no output');
 }
 
 async function createThumbnail(imageUrl, name, { imgDir, download, resize }) {
@@ -48,7 +52,7 @@ async function createThumbnail(imageUrl, name, { imgDir, download, resize }) {
   }
 }
 
-export async function makeThumbnails(items, { imgDir, download = downloadImage, resize = resizeWithSips, concurrency = 8 }) {
+export async function makeThumbnails(items, { imgDir, download = downloadImage, resize = resizeWithSharp, concurrency = 8 }) {
   mkdirSync(imgDir, { recursive: true });
   const stats = { made: 0, reused: 0, failed: 0 };
   const inFlight = new Map();

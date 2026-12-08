@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readdirSync, readFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { makeThumbnails, pruneThumbnails, thumbName, downloadImage } from '../src/thumbnails.mjs';
+import sharp from 'sharp';
+import { makeThumbnails, pruneThumbnails, thumbName, downloadImage, resizeWithSharp } from '../src/thumbnails.mjs';
 
 let imgDir;
 beforeEach(() => {
@@ -55,7 +56,7 @@ test('download or resize failure leaves thumb null and no files', async () => {
         return Buffer.from('fine');
       },
       resize: async () => {
-        throw new Error('sips: unsupported format');
+        throw new Error('unsupported format');
       },
     },
   );
@@ -91,3 +92,30 @@ test('downloadImage rejects non-images, SVG, oversized and HTTP errors', async (
   assert.equal(bytes.length, 500);
 });
 
+
+const makeImage = (path, width, height) =>
+  sharp({ create: { width, height, channels: 3, background: '#3a86ff' } }).png().toFile(path);
+
+test('resizeWithSharp fits inside 240px as a JPEG', async () => {
+  const input = join(imgDir, 'big.png');
+  const output = join(imgDir, 'big.jpg');
+  await makeImage(input, 800, 600);
+  await resizeWithSharp(input, output);
+  const meta = await sharp(output).metadata();
+  assert.deepEqual([meta.format, meta.width, meta.height], ['jpeg', 240, 180]);
+});
+
+test('resizeWithSharp never enlarges', async () => {
+  const input = join(imgDir, 'small.png');
+  const output = join(imgDir, 'small.jpg');
+  await makeImage(input, 100, 100);
+  await resizeWithSharp(input, output);
+  const meta = await sharp(output).metadata();
+  assert.deepEqual([meta.width, meta.height], [100, 100]);
+});
+
+test('resizeWithSharp rejects bytes that are not an image', async () => {
+  const input = join(imgDir, 'junk.bin');
+  writeFileSync(input, 'not an image');
+  await assert.rejects(resizeWithSharp(input, join(imgDir, 'junk.jpg')));
+});
