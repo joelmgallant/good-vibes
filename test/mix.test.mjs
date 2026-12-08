@@ -62,3 +62,12 @@ test('truncates to MAX_ITEMS', () => {
   assert.equal(MAX_ITEMS, 40);
   assert.equal(mixItems(many, now).length, 40);
 });
+
+test('a custom config sets window, cap, order and length', () => {
+  const config = { categories: ['wins', 'cute'], windowHours: { default: 48, wins: 336 }, perSourceCap: 2, maxItems: 3 };
+  const cute = Array.from({ length: 3 }, (_, index) => item({ category: 'cute', source: 'C', publishedAt: hoursAgo(index + 1) }));
+  const oldWin = item({ category: 'wins', source: 'W', publishedAt: hoursAgo(24 * 10) });
+  const ancientWin = item({ category: 'wins', source: 'W', publishedAt: hoursAgo(24 * 15) });
+  const ids = mixItems([...cute, oldWin, ancientWin], now, config).map((mixed) => mixed.id);
+  assert.deepEqual(ids, [oldWin.id, cute[0].id, cute[1].id]);
+});
