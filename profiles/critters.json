@@ -1,0 +1,26 @@
+{
+  "title": "CRITTERS",
+  "intro": "none",
+  "greeting": "Speak with Animals, cast as a ritual. No spell slots used.",
+  "categories": ["cute", "wins", "curious"],
+  "windowHours": { "default": 48, "wins": 336, "curious": 168 },
+  "perSourceCap": 8,
+  "maxItems": 40,
+  "blocklist": [
+    "die", "dies", "died", "dying", "dead", "death", "deaths", "kill", "kills", "killed", "killing",
+    "euthanize", "euthanized", "euthanasia", "put down", "rainbow bridge", "rip", "passed away", "in memoriam",
+    "goodbye", "last day", "carcass", "corpse",
+    "cancer", "tumor", "tumour", "disease", "sick", "illness", "infection", "virus", "injured", "injury", "wounded",
+    "abuse", "abused", "cruelty", "tortured", "poaching", "poacher", "poachers", "trafficking", "trafficked",
+    "slaughter", "cull", "culling", "hunting", "trophy",
+    "trump", "election", "minister", "government", "congress", "parliament", "senate", "lawsuit", "protest", "war",
+    "climate crisis", "collapse", "crisis"
+  ],
+  "sources": [
+    { "name": "Lemmy c/aww", "url": "https://lemmy.world/feeds/c/aww.xml?sort=Hot", "category": "cute", "type": "rss" },
+    { "name": "Lemmy c/cat", "url": "https://lemmy.world/feeds/c/cat.xml?sort=Hot", "category": "cute", "type": "rss" },
+    { "name": "Good News Network", "url": "https://www.goodnewsnetwork.org/category/news/animals/feed/", "category": "wins", "type": "rss" },
+    { "name": "Rewilding Europe", "url": "https://rewildingeurope.com/feed/", "category": "wins", "type": "rss" },
+    { "name": "Phys.org", "url": "https://phys.org/rss-feed/biology-news/plants-animals/", "category": "curious", "type": "rss" }
+  ]
+}

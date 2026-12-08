@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { fetchAll } from './fetch-feeds.mjs';
 import { mixItems } from './mix.mjs';
@@ -6,6 +6,7 @@ import { addOgImages } from './og-image.mjs';
 import { makeThumbnails, pruneThumbnails } from './thumbnails.mjs';
 import { writeIntro, loadClient } from './clyde-intro.mjs';
 import { renderPage } from './render.mjs';
+import { loadProfile } from './profile.mjs';
 
 const PROJECT_ROOT = new URL('../', import.meta.url);
 const DIST_DIR = new URL('dist/', PROJECT_ROOT);
@@ -42,7 +43,7 @@ function logReport(report) {
 }
 
 async function main() {
-  const sources = JSON.parse(readFileSync(new URL('sources.json', PROJECT_ROOT), 'utf8'));
+  const { sources } = loadProfile('joel');
   const client = loadClient();
   if (!client) console.warn('clyde: no API key found, using canned lines');
 

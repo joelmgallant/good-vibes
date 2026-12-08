@@ -1,0 +1,23 @@
+{
+  "title": "GOOD VIBES",
+  "intro": "clyde",
+  "categories": ["hn", "uplift", "maker", "wonder", "wholesome"],
+  "windowHours": { "default": 48, "wonder": 168 },
+  "perSourceCap": 5,
+  "maxItems": 40,
+  "blocklist": [],
+  "sources": [
+    { "name": "Hacker News", "url": "https://hacker-news.firebaseio.com/v0/topstories.json", "category": "hn", "type": "hn-top" },
+    { "name": "Show HN", "url": "https://hnrss.org/show?points=100", "category": "maker", "type": "rss" },
+    { "name": "Hackaday", "url": "https://hackaday.com/blog/feed/", "category": "maker", "type": "rss" },
+    { "name": "Low-tech Magazine", "url": "https://solar.lowtechmagazine.com/posts/index.xml", "category": "maker", "type": "rss" },
+    { "name": "Good News Network", "url": "https://www.goodnewsnetwork.org/feed/", "category": "uplift", "type": "rss" },
+    { "name": "Reasons to be Cheerful", "url": "https://reasonstobecheerful.world/feed/", "category": "uplift", "type": "rss" },
+    { "name": "Colossal", "url": "https://www.thisiscolossal.com/feed/", "category": "wonder", "type": "rss" },
+    { "name": "Atlas Obscura", "url": "https://www.atlasobscura.com/feeds/latest", "category": "wonder", "type": "rss" },
+    { "name": "The Marginalian", "url": "https://www.themarginalian.org/feed/", "category": "wonder", "type": "rss" },
+    { "name": "Public Domain Review", "url": "https://publicdomainreview.org/rss.xml", "category": "wonder", "type": "rss" },
+    { "name": "Kottke", "url": "https://feeds.kottke.org/main", "category": "wonder", "type": "rss" },
+    { "name": "Lemmy c/upliftingnews", "url": "https://lemmy.world/feeds/c/upliftingnews.xml?sort=TopDay", "category": "wholesome", "type": "rss" }
+  ]
+}
